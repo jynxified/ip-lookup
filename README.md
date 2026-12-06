@@ -33,6 +33,10 @@ And here's another example with multiple dedicated IPs:
 - **With a snap of your fingers:** Each geo-data point can be individually enabled (or skipped) via command-line options based on your preferences.
 - **Not so fast...:** Includes built-in request throttling to artificially delay lookups, helping you stay safely within daily or per-minute caps. I'll explain why that might be necessary in the next chapter.
 
+## ## What's new in Version 1.1.0?
+
+Security, my friend. That's what this release is all about. Well, technically it's about stuff that was straight-up broken in the last version and is now glorious. Pinky promise. Want more details? Scroll all the way down to the version history, where I documented every fix in the most convoluted, cryptic way possible.
+
 ## ## Prerequisites
 
 **ip-lookup** uses the public [ipinfo.io](https://ipinfo.io/) API to fetch all of its data.
@@ -324,4 +328,8 @@ Also, check out my BLOG for news about Cybersecurity, Security Vulnerabilities, 
 
 ## ## History
 
+* **1.1.0 (2026-12-06):** Security: Replace eval-based curl execution with an argument array to prevent shell command
+injection; Security: Validate IP arguments (IPv4/IPv6) and the API key format before any request is sent; Security:
+Mask the API token in verbose and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo over HTTPS 
+instead of plain HTTP; Add .gitignore.
 * **1.0.0 (2026-08-19):** Initial version.

@@ -6,6 +6,11 @@
 # jynxified@proton.me
 # 
 # History:
+# 1.1.0 (2026-12-06) - Security: Replace eval-based curl execution with an argument array to prevent
+#                      shell command injection; Security: Validate IP arguments (IPv4/IPv6) and the API
+#                      key format before any request is sent; Security: Mask the API token in verbose
+#                      and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo
+#                      over HTTPS instead of plain HTTP; Add .gitignore.
 # 1.0.0 (2026-08-19) - Initial version.
 #
 # Disclaimer:
@@ -65,7 +70,7 @@ function showHelp {
     echo -e "----------------------------------------------------------------------------------"
     echo -e "                        ${BOLD}IP Information & Geolocation Lookup${NC}"
     echo -e "----------------------------------------------------------------------------------"
-    echo -e "                                  ${BOLD}Version 1.0.0${NC}"
+    echo -e "                                  ${BOLD}Version 1.1.0${NC}"
     echo -e "----------------------------------------------------------------------------------"
     echo -e "    ${ICON_MAIL}jynxified@proton.me | ${ICON_GITHUB} ${BLUE}github.com/jynxified${NC} | ${ICON_BLOG}${BLUE}jynxified.wordpress.com${NC}"
     echo -e "----------------------------------------------------------------------------------"
