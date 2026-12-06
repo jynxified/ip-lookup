@@ -10,7 +10,10 @@
 #                      shell command injection; Security: Validate IP arguments (IPv4/IPv6) and the API
 #                      key format before any request is sent; Security: Mask the API token in verbose
 #                      and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo
-#                      over HTTPS instead of plain HTTP; Add .gitignore.
+#                      over HTTPS instead of plain HTTP; Add .gitignore; Bugfix: Validate the
+#                      throttle delay as a non-negative integer and compare it numerically instead
+#                      of lexicographically; Bugfix: Quote option arguments during validation to
+#                      prevent word splitting and glob expansion.
 # 1.0.0 (2026-08-19) - Initial version.
 #
 # Disclaimer:

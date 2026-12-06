@@ -7,7 +7,7 @@
                |_| .__/      |_|\___/ \___/|_|\_\\__,_| .__/ 
                  | |                                  | |    
                  |_|                                  |_|    
-                      ::: Version 1.0.0 | @Jynx :::
+                      ::: Version 1.1.0 | @Jynx :::
 
  Mail_                 GitHub_                        BLOG_
  jynxified@proton.me | https://github.com/jynxified | https://jynxified.wordpress.com
@@ -331,5 +331,7 @@ Also, check out my BLOG for news about Cybersecurity, Security Vulnerabilities, 
 * **1.1.0 (2026-12-06):** Security: Replace eval-based curl execution with an argument array to prevent shell command
 injection; Security: Validate IP arguments (IPv4/IPv6) and the API key format before any request is sent; Security:
 Mask the API token in verbose and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo over HTTPS 
-instead of plain HTTP; Add .gitignore.
+instead of plain HTTP; Add .gitignore; Bugfix: Validate the throttle delay as a non-negative integer and compare it
+numerically instead of lexicographically; Bugfix: Quote option arguments during validation to prevent word splitting
+and glob expansion.
 * **1.0.0 (2026-08-19):** Initial version.
