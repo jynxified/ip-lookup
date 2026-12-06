@@ -32,8 +32,8 @@ ICON_GITHUB="\u2699\uFE0F"
 ICON_BLOG="\U0001F310"
 
 # ipinfo details
-LOOKUP_URL="ipinfo.io"
-LOOKUP_CURL_COMMAND="curl --max-time 10 -L --max-redirs 5"
+LOOKUP_URL="https://ipinfo.io"
+readonly -a LOOKUP_CURL_ARGS=(curl --max-time 10 -L --max-redirs 5)
 LOOKUP_API_KEY_HEADER="Authorization: Bearer"
 LOOKUP_OWN_KEYWORD="what-is-my-ip"
 
@@ -234,6 +234,44 @@ function logMessage {
 }
 
 #
+# Checks whether a value is a syntactically valid IPv4 address or a plausible IPv6 address
+# (hex digits, colons and dots only).
+#
+# Input parameters:
+#  - [1] : The value to check.
+#
+# Returns 0 if the value is a valid IP address, 1 otherwise.
+#
+function isValidIp {
+
+    local candidate="$1"
+    local ipv4Octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+    local ipv4Pattern="^($ipv4Octet\.){3}$ipv4Octet$"
+    local ipv6Pattern='^[0-9A-Fa-f:.]+$'
+
+    [[ "$candidate" =~ $ipv4Pattern ]] && return 0
+    [[ "$candidate" == *:* && "$candidate" =~ $ipv6Pattern ]] && return 0
+    return 1
+}
+
+#
+# Validates all IPs passed for lookup and exits with an error on the first invalid one.
+# The own-IP keyword is generated internally and therefore skipped.
+#
+function validateIpList {
+
+    local ip
+    for ip in "${P_IP_LIST[@]}"
+    do
+        if [[ "$ip" != "$LOOKUP_OWN_KEYWORD" ]] && ! isValidIp "$ip"
+        then
+            echo -e "${RED}Value is not a valid IPv4 or IPv6 address:${NC} ${BLUE}$ip${NC}" >&2
+            exit 1
+        fi
+    done
+}
+
+#
 # Load and validate ipinfo API key.
 #
 function loadApiKey {
@@ -254,15 +292,39 @@ function loadApiKey {
 
         logMessage "${BLUE}[ INIT ]${NC} Reading API key from file: ${BLUE}$P_API_KEY_FILE${NC}"
 
-        IPINFO_API_KEY=$(cat "$P_API_KEY_FILE" | egrep "[a-z0-9]+" | head -n 1)
-        if [ "$IPINFO_API_KEY" == "" ]
+        # Use the first non-blank line, stripped of surrounding whitespace (incl. CR of CRLF files).
+        IPINFO_API_KEY=$(grep -m 1 -E '[^[:space:]]' -- "$P_API_KEY_FILE" | tr -d '[:space:]')
+        if [[ ! "$IPINFO_API_KEY" =~ ^[A-Za-z0-9]+$ ]]
         then
+            IPINFO_API_KEY=""
             echo -e "${RED}No valid API key found in file:${NC} ${BLUE}$P_API_KEY_FILE${NC}"
             exit 1
         fi
 
-        logMessage "${BLUE}[ INIT ]${NC} ipinfo API key: ${YELLOW}$IPINFO_API_KEY${NC}"
+        logMessage "${BLUE}[ INIT ]${NC} API key successfully loaded."
     fi
+}
+
+#
+# Masks bearer tokens in curl's verbose output, so the API key never shows up in trace mode.
+# Covers every format curl uses (e.g. "> Authorization: Bearer ...", HTTP/2 lines such as
+# "* [HTTP/2] [1] [authorization: Bearer ...]" or "* h2h3 [authorization: Bearer ...]") and, as a
+# fallback, replaces any literal occurrence of the loaded key. The key is validated to be strictly
+# alphanumeric in loadApiKey, so it is safe to use as a sed pattern.
+#
+# Input:  curl's stderr output (stdin).
+# Output: the same output with every bearer token replaced by "***" (stdout).
+#
+function maskApiKey {
+
+    local -a sedArgs=(-u -E -e 's/(authorization:[[:space:]]*bearer[[:space:]]+)[^][:space:]]+/\1***/Ig')
+
+    if [[ "$IPINFO_API_KEY" =~ ^[A-Za-z0-9]+$ ]]
+    then
+        sedArgs+=(-e "s/$IPINFO_API_KEY/***/g")
+    fi
+
+    sed "${sedArgs[@]}"
 }
 
 # 
@@ -274,31 +336,41 @@ function loadApiKey {
 #
 function lookup_ip {
 
-    LOOKUP_IP=$1
+    local lookupIp="$1"
+    local requestUrl="$LOOKUP_URL"
+    local -a curlArgs=("${LOOKUP_CURL_ARGS[@]}")
+    local requestLog
 
-    # Create curl command    
-    LOOKUP_COMMAND="$LOOKUP_CURL_COMMAND $LOOKUP_URL"
-    if [[ "$LOOKUP_IP" != "" ]]
+    # Build the curl call as an argument array; no element is ever re-evaluated by the shell.
+    if [[ "$lookupIp" != "" ]]
     then
-        LOOKUP_COMMAND="$LOOKUP_COMMAND/$LOOKUP_IP"
-    fi
-
-    if [[ "$IPINFO_API_KEY" != "" ]]
-    then
-        LOOKUP_COMMAND="$LOOKUP_COMMAND -H \"$LOOKUP_API_KEY_HEADER $IPINFO_API_KEY\""
+        requestUrl="$requestUrl/$lookupIp"
     fi
 
     if [[ "$P_ULTRA_VERBOSE_MODE" == "Y" ]]
     then
-        LOOKUP_COMMAND="$LOOKUP_COMMAND -v"
+        curlArgs+=(-v)
     else
-        LOOKUP_COMMAND="$LOOKUP_COMMAND -s"
+        curlArgs+=(-s)
     fi
-    
-    logMessage "${BLUE}[LOOKUP]${NC} Request: ${YELLOW}$LOOKUP_COMMAND${NC}"
 
-    # Execute curl command
-    IP_INFO=$(eval "$LOOKUP_COMMAND")
+    curlArgs+=("$requestUrl")
+    requestLog="${curlArgs[*]}"
+
+    if [[ "$IPINFO_API_KEY" != "" ]]
+    then
+        curlArgs+=(-H "$LOOKUP_API_KEY_HEADER $IPINFO_API_KEY")
+        requestLog="$requestLog -H \"$LOOKUP_API_KEY_HEADER ***\""
+    fi
+
+    logMessage "${BLUE}[LOOKUP]${NC} Request: ${YELLOW}$requestLog${NC}"
+    if [[ "$IPINFO_API_KEY" != "" ]]
+    then
+        logMessage "${BLUE}[LOOKUP]${NC} For security reasons, the API key isn't logged anywhere!"
+    fi
+
+    # Execute curl command: stdout -> fd 3 -> captured in IP_INFO; stderr -> masking filter -> stderr
+    IP_INFO=$( { "${curlArgs[@]}" 2>&1 1>&3 3>&- | maskApiKey >&2; } 3>&1 )
     
     logMessage "${BLUE}[LOOKUP]${NC} Response: ${MAGENTA}$IP_INFO${NC}"
 
@@ -422,6 +494,7 @@ then
     P_IP_LIST+=("$LOOKUP_OWN_KEYWORD")
 fi
 
+validateIpList
 loadApiKey
 
 # Lookup IPs

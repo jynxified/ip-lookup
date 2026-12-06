@@ -80,6 +80,8 @@ ip-lookup OPTIONS [IP ...]
 
 You can pass any number of IPs to **ip-lookup** to be resolved. However, you don't HAVE to. If you don't provide an IP at all, it will automatically resolve your own current WAN IP.
 
+Just make sure you're actually feeding it IPs (IPv4 or IPv6). Anything else, be it a typo, a hostname, or your cat walking across the keyboard, gets rejected right away and the script bails out before a single request is sent.
+
 ### Options
 
 #### Specifying ipinfo.io API token file
