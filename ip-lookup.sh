@@ -149,13 +149,13 @@ while [[ $# -gt 0 ]]
 do
     case $1 in
         -a|--apikey)
-            validateParam $1 $2
+            validateParam "$1" "${2-}"
             P_API_KEY_FILE="$2"
             shift 2
             ;;
         -t|--throttle)
-            validateParam $1 $2
-            P_THROTTLE_DELAY=$2
+            validateParam "$1" "${2-}"
+            P_THROTTLE_DELAY="$2"
             shift 2
             ;;
         -i|--ip)
@@ -274,6 +274,22 @@ function validateIpList {
             exit 1
         fi
     done
+}
+
+#
+# Validates the throttle delay and exits with an error unless it is a non-negative integer.
+# Leading zeros are rejected, since bash arithmetic would interpret them as octal numbers.
+#
+# Globals:  P_THROTTLE_DELAY (read).
+# Outputs:  An error message to stderr if the value is invalid.
+#
+function validateThrottleDelay {
+
+    if [[ ! "$P_THROTTLE_DELAY" =~ ^(0|[1-9][0-9]*)$ ]]
+    then
+        echo -e "${RED}Throttle delay must be a non-negative integer (seconds):${NC} ${BLUE}$P_THROTTLE_DELAY${NC}" >&2
+        exit 1
+    fi
 }
 
 #
@@ -499,6 +515,7 @@ then
     P_IP_LIST+=("$LOOKUP_OWN_KEYWORD")
 fi
 
+validateThrottleDelay
 validateIpList
 loadApiKey
 
@@ -517,10 +534,10 @@ do
 
     lookup_ip "$IP"
 
-    if [[ ($P_THROTTLE_DELAY > 0) && ("$PROCESSED_IPS_CNTR" != "$NUM_IPS") ]]
+    if (( P_THROTTLE_DELAY > 0 && PROCESSED_IPS_CNTR != NUM_IPS ))
     then
         logMessage "${BLUE}[ WAIT ]${NC} Throttling lookup speed, waiting $P_THROTTLE_DELAY second(s)..."
-        sleep $P_THROTTLE_DELAY
+        sleep "$P_THROTTLE_DELAY"
     fi
 
 done
