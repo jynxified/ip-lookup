@@ -54,5 +54,4 @@ ipinfo's pretty-printed one-field-per-line format.
 
 - On a release, the version and history live in several places that must be kept in sync: the script header
   history, the `Version x.y.z` line in `showHelp`, and the README banner and `## ## History` section.
-  (Currently the README banner still says 1.0.0.)
 - Licensed CC BY-NC-ND 4.0.
