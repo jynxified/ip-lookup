@@ -401,16 +401,16 @@ function lookup_ip {
     if [[ -n "$IP_INFO" ]]
     then
     
-        if [[ $(echo "$IP_INFO" | fgrep -c "\"error\"") != 0 ]]
+        if [[ $(echo "$IP_INFO" | grep -F -c "\"error\"") != 0 ]]
         then
-            ERROR_INFO="$(echo "$IP_INFO" | fgrep "\"error\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')"
-            ERROR_MESSAGE="$(echo "$IP_INFO" | fgrep "\"message\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')"
+            ERROR_INFO="$(echo "$IP_INFO" | grep -F "\"error\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')"
+            ERROR_MESSAGE="$(echo "$IP_INFO" | grep -F "\"message\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')"
         
             echo -e "${RED}Failed to lookup IP information: $ERROR_INFO $ERROR_MESSAGE"
             return
         fi
         
-        if [[ $(echo "$IP_INFO" | fgrep -c "Moved Permanently") != 0 ]]
+        if [[ $(echo "$IP_INFO" | grep -F -c "Moved Permanently") != 0 ]]
         then
             echo -e "${RED}Web endpoint for IP lookup has moved permanently, please contact the author or create an issue: ${BLUE}https://github.com/jynxified/ip-lookup/issues${NC}"
             echo -e "${RED}Message from server:${NC}"
@@ -418,12 +418,12 @@ function lookup_ip {
             exit 1
         fi
         
-	    WAN_IP=$(echo "$IP_INFO" | fgrep "\"ip\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
-	    IP_REGION=$(echo "$IP_INFO" | fgrep "\"region\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
-	    IP_ZIPCODE=$(echo "$IP_INFO" | fgrep "\"postal\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
-	    IP_CITY=$(echo "$IP_INFO" | fgrep "\"city\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
-	    IP_NATION=$(echo "$IP_INFO" | fgrep "\"country\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
-	    IP_GEOLOCATION=$(echo "$IP_INFO" | fgrep "\"loc\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    WAN_IP=$(echo "$IP_INFO" | grep -F "\"ip\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    IP_REGION=$(echo "$IP_INFO" | grep -F "\"region\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    IP_ZIPCODE=$(echo "$IP_INFO" | grep -F "\"postal\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    IP_CITY=$(echo "$IP_INFO" | grep -F "\"city\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    IP_NATION=$(echo "$IP_INFO" | grep -F "\"country\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
+	    IP_GEOLOCATION=$(echo "$IP_INFO" | grep -F "\"loc\"" | sed -e 's/^.*: "//g' -e 's/".*$//g')
 	    
 	    IP_OUTPUT=""
 	    
