@@ -13,7 +13,7 @@
 #                      over HTTPS instead of plain HTTP; Add .gitignore; Bugfix: Validate the
 #                      throttle delay as a non-negative integer and compare it numerically instead
 #                      of lexicographically; Bugfix: Quote option arguments during validation to
-#                      prevent word splitting and glob expansion.
+#                      prevent word splitting and glob expansion; Replace deprecated fgrep with grep -F.
 # 1.0.0 (2026-08-19) - Initial version.
 #
 # Disclaimer:

@@ -37,6 +37,12 @@ And here's another example with multiple dedicated IPs:
 
 Security, my friend. That's what this release is all about. Well, technically it's about stuff that was straight-up broken in the last version and is now glorious. Pinky promise. Want more details? Scroll all the way down to the version history, where I documented every fix in the most convoluted, cryptic way possible.
 
+## ## Wait... do I smell AI???
+
+Yes, you do! As a matter of fact, this version of **ip-lookup** is the first where I paired manual coding with AI-assisted development. Why? Because it's a genuinely useful tool. If that's too boring for you, or if you break out in hives at the thought of code that wasn't artisanal, hand-crafted bit by bit, I have bad news: I'm not going to stop.
+
+(Insert world-domination evil villain laugh here.)
+
 ## ## Prerequisites
 
 **ip-lookup** uses the public [ipinfo.io](https://ipinfo.io/) API to fetch all of its data.
@@ -328,10 +334,5 @@ Also, check out my BLOG for news about Cybersecurity, Security Vulnerabilities, 
 
 ## ## History
 
-* **1.1.0 (2026-12-06):** Security: Replace eval-based curl execution with an argument array to prevent shell command
-injection; Security: Validate IP arguments (IPv4/IPv6) and the API key format before any request is sent; Security:
-Mask the API token in verbose and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo over HTTPS 
-instead of plain HTTP; Add .gitignore; Bugfix: Validate the throttle delay as a non-negative integer and compare it
-numerically instead of lexicographically; Bugfix: Quote option arguments during validation to prevent word splitting
-and glob expansion.
+* **1.1.0 (2026-12-06):** Security: Replace eval-based curl execution with an argument array to prevent shell command injection; Security: Validate IP arguments (IPv4/IPv6) and the API key format before any request is sent; Security: Mask the API token in verbose and trace output, including curl's HTTP/2 header lines; Security: Query ipinfo over HTTPS instead of plain HTTP; Add .gitignore; Bugfix: Validate the throttle delay as a non-negative integer and compare it numerically instead of lexicographically; Bugfix: Quote option arguments during validation to prevent word splitting and glob expansion; Replace deprecated fgrep with grep -F.
 * **1.0.0 (2026-08-19):** Initial version.
