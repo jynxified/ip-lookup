@@ -15,6 +15,11 @@
 ```
 
 # ## ip-lookup
+
+[![ShellCheck](https://github.com/jynxified/ip-lookup/actions/workflows/shellcheck.yml/badge.svg?branch=main)](https://github.com/jynxified/ip-lookup/actions/workflows/shellcheck.yml)
+[![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+[![Built with AI-assistance](https://img.shields.io/badge/Built%20with-AI--assistance-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+
 Have you ever spent a sleepless night tossing, turning, and questioning your life choices, like: *"Is my VPN actually protecting me, or am I broadcasting my real location to the entire internet?"* If that's the case, you should probably get some professional help, ASAP. Or, you know, save yourself a shitload of money on a shrink and use this nifty little tool to reach true inner peace.
 
 **ip-lookup** is a Bash-based utility that fetches geolocation data for any IP, even your own, including the precise city, region, country, and other cool stuff.
